@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------
+# PRIVATE DATA. Never commit any of this.
+# Everything personal (playbooks, templates, resumes, learned style,
+# Gmail tokens, the ledger database) lives in data/ and stays local.
+# ---------------------------------------------------------------
+/data/
+*.pdf
+*.docx
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+
+# Personal source files dropped in the root by the owner
+/*Playbook*.md
+/*playbook*.md
+/PRODUCT.md
+/DESIGN.md
+/.impeccable/
+/.claude/
+
+# Build output and dependencies
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Logs and OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local verification artifacts
+/.verify/
+/test-results/
+/playwright-report/
