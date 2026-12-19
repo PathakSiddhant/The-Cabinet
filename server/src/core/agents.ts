@@ -20,12 +20,30 @@ export interface Station {
   at: [number, number];
 }
 
+export interface Persona {
+  /** Short line under the name on the profile card. */
+  tagline: string;
+  /** A paragraph in the minister's own voice. */
+  bio: string;
+  traits: string[];
+  quirks: string[];
+  /** The tools and systems this minister works with. */
+  tools: string[];
+  /** What they will never do, stated plainly. */
+  boundaries: string[];
+  /** Where the 3D character comes from. Every minister uses a different source. */
+  characterSource: string;
+  /** ISO date the minister joined the Cabinet. */
+  joined: string;
+}
+
 export interface AgentManifest {
   id: string;
   name: string;
   portfolio: string;
   /** One line, in plain words, of what this minister does. */
   brief: string;
+  persona: Persona;
   character: Character;
   /** The agent's room on the floor plan. */
   room: { id: string; label: string; origin: [number, number]; size: [number, number] };
