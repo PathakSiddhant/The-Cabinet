@@ -88,7 +88,7 @@ export const outreachRun: RunHandler = async (ctx) => {
   const contacts = parseContacts(input.contactsRaw);
   if (!contacts.length) throw new Error("No email addresses found in the pasted contacts. Paste at least one address.");
   const playbook = readPlaybook();
-  if (!playbook.trim() || playbookIsExample(playbook)) throw new Error("Myna's playbook is still the blank example. Fill in data/agents/myna/playbook.md first.");
+  if (!playbook.trim() || playbookIsExample(playbook)) throw new Error("Balthazar's playbook is still the blank example. Fill in data/agents/balthazar/playbook.md first.");
   if (!googleStatus().connected) throw new Error("Gmail is not connected. Connect it from the Cabinet's settings first.");
   ctx.log("log", `Found ${contacts.length} contact${contacts.length > 1 ? "s" : ""}: ${contacts.map((c) => c.email).join(", ")}`);
   const givenDomain = domainOf(input.website) ?? contacts.map((c) => domainOf(c.email)).find(isCompanyDomain) ?? null;
@@ -113,7 +113,7 @@ export const outreachRun: RunHandler = async (ctx) => {
     }
     if (matches.length) {
       out.duplicate = {
-        reason: `Looks like ${input.company} was already contacted. Myna stopped so you can decide.`,
+        reason: `Looks like ${input.company} was already contacted. Balthazar stopped so you can decide.`,
         matches,
       };
       ctx.log(
@@ -164,7 +164,7 @@ export const outreachRun: RunHandler = async (ctx) => {
     website: research.output.official_website,
     category: research.output.category,
     status: "researched",
-    source: "myna",
+    source: "agent",
     runId: ctx.run.id,
   });
 
@@ -261,7 +261,7 @@ export const outreachRun: RunHandler = async (ctx) => {
     domain: companyDomain,
     category: research.output.category,
     status: "drafted",
-    source: "myna",
+    source: "agent",
     runId: ctx.run.id,
   });
   const draft = insertDraft({

@@ -11,7 +11,7 @@ import { bareEmail, classifySent, domainOf, isCompanyDomain, listSent, upsertCom
 
 /**
  * Study: read every email the owner SENT under their outreach label, keep a
- * private local copy, import those companies into the ledger (so Myna never
+ * private local copy, import those companies into the ledger (so Balthazar never
  * writes to them twice), then distill a style guide from the real emails.
  * Read-only on Gmail.
  */
@@ -107,7 +107,7 @@ export const studyRun: RunHandler = async (ctx) => {
     timeoutMs: 15 * 60_000,
   });
 
-  const header = `<!-- Written by Myna on ${nowIso()} from ${corpus.length} sent emails. Edit freely; re-running Study overwrites it. -->\n\n`;
+  const header = `<!-- Written by Balthazar on ${nowIso()} from ${corpus.length} sent emails. Edit freely; re-running Study overwrites it. -->\n\n`;
   writeStyleGuide(header + res.output.style_guide_markdown);
   for (const c of res.output.classifications) {
     const m = corpus.find((x) => x.id === c.id);
@@ -116,7 +116,7 @@ export const studyRun: RunHandler = async (ctx) => {
     upsertCompany({ name: c.company, domain: m.domain, category: c.category, status: "emailed", source: "study", at: m.date });
   }
   for (const o of res.output.observations) ctx.log("thought", o);
-  kvSet("myna.study", { at: nowIso(), emails: corpus.length, observations: res.output.observations, attachments });
+  kvSet("balthazar.study", { at: nowIso(), emails: corpus.length, observations: res.output.observations, attachments });
 
   ctx.stage("report", "Style guide written", "lounge");
   ctx.log("result", `Learned from ${corpus.length} emails. ${res.output.observations.length} observations for you to review.`);

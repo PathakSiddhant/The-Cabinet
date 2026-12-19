@@ -2,12 +2,12 @@
 
 # Outreach playbook (example, replace with your own)
 
-Myna reads this whole file before every research and every draft. It is your
+Balthazar reads this whole file before every research and every draft. It is your
 source of truth: who you are, what you have built, how you like to write, and
-which email pattern fits which kind of company. Myna never invents experience
+which email pattern fits which kind of company. Balthazar never invents experience
 that is not written here.
 
-Keep this file private. It lives in `data/agents/myna/playbook.md`, which git ignores.
+Keep this file private. It lives in `data/agents/balthazar/playbook.md`, which git ignores.
 
 You (or your own coding agent) can fill it in by following the sections below.
 Write in plain language. Facts beat adjectives.
@@ -30,13 +30,13 @@ List every rule as a short bullet. Examples of the kind of rules people write:
 - Attachments: always attach the resume.
 - Names to avoid, phrases to avoid.
 
-Myna also enforces the hard rules in `profile.json` (banned phrases, word range,
+Balthazar also enforces the hard rules in `profile.json` (banned phrases, word range,
 maximum CC count) with code, so a draft that breaks them is rewritten before it
 reaches Gmail.
 
 ## 3. Experience bank
 
-The facts Myna may use. One subsection per job or project:
+The facts Balthazar may use. One subsection per job or project:
 
 ### 3.1 Current role
 - Title, company, dates.
@@ -51,7 +51,7 @@ The facts Myna may use. One subsection per job or project:
 
 ## 4. Research method
 
-How deep Myna should research, which sources to trust, what counts as enough.
+How deep Balthazar should research, which sources to trust, what counts as enough.
 
 ## 5. Company type to proof point mapping
 
@@ -64,7 +64,7 @@ A table: company type, strongest proof points, which template family.
 ## 6. Recipient routing (To and CC)
 
 Who goes in To and who in CC for early-stage, mid-size and large companies.
-How many CCs at most. Myna only ever uses addresses you paste in; it never guesses.
+How many CCs at most. Balthazar only ever uses addresses you paste in; it never guesses.
 
 ## 7. Email templates
 
@@ -79,7 +79,7 @@ Hi [Name],
 
 [Paragraph pattern]
 
-(Do not include a sign-off here. Myna appends your exact signature from
+(Do not include a sign-off here. Balthazar appends your exact signature from
 `profile.json` to every draft.)
 
 ## 8. Subject lines

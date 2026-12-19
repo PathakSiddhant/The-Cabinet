@@ -7,11 +7,11 @@ import { attachSse } from "./core/bus.js";
 import { probeClaude } from "./core/claude.js";
 import { cancelRun, getRun, listEvents, listRuns, recentEvents, recoverInterruptedRuns } from "./core/runs.js";
 import { authUrl, disconnect, googleStatus, handleCallback, saveClient } from "./integrations/google/oauth.js";
-import myna from "./agents/myna/index.js";
+import balthazar from "./agents/balthazar/index.js";
 
 // ------------------------------------------------------------------ the roster
 // Every minister is registered here. Adding an agent = one folder in src/agents + one line below.
-registerAgent(myna);
+registerAgent(balthazar);
 
 for (const a of allAgents()) await a.init();
 recoverInterruptedRuns();

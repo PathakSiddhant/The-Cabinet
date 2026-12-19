@@ -14,17 +14,27 @@ import { countSent, getDraft, listCompanies, listDrafts, listSent, migrate, setC
 import { studyRun } from "./study.js";
 
 /**
- * Myna, Minister of Outreach.
+ * Balthazar, Minister of Outreach.
  * The common myna is famous for copying human speech; this one writes in yours.
  */
 
 const manifest: AgentModule["manifest"] = {
-  id: "myna",
-  name: "Myna",
+  id: "balthazar",
+  name: "Balthazar",
   portfolio: "Minister of Outreach",
-  brief: "Researches a company, picks the right template from your playbook, writes the email in your voice and files it in Gmail Drafts with your resume. Never sends on her own.",
-  character: { species: "myna", palette: { body: "#3b2f2a", accent: "#f2c230", detail: "#e9e4da" } },
-  room: { id: "outreach", label: "Outreach Bureau", origin: [-10, -6], size: [9, 7] },
+  brief: "Researches a company, picks the right template from your playbook, writes the email in your voice and files it in Gmail Drafts with your resume. Never sends anything on his own.",
+  persona: {
+    tagline: "A common myna with an uncommon way with words",
+    bio: "Mynas copy human voices for fun. I do it for a living: give me a company and the people you want to reach, and I will read up on them, pick the right pattern from your playbook, and write the letter the way you would. Then I seal it, file it in your Drafts, and wait. Sending is your call, always.",
+    traits: ["Meticulous researcher", "Writes in your voice", "Allergic to buzzwords", "Never guesses an email address"],
+    quirks: ["Polishes his monocle before every draft", "Hums while the quality check runs", "Gets suspicious of companies you have already written to"],
+    tools: ["Web search", "Web pages", "Gmail drafts", "Gmail labels", "Your playbook", "Your sent mail"],
+    boundaries: ["Never sends an email without you", "Never invents experience or contacts", "Never uses an address you did not paste"],
+    characterSource: "Hand-built procedural low-poly model (Three.js primitives)",
+    joined: "2026-12-19",
+  },
+  character: { species: "myna", palette: { body: "#9a6440", accent: "#ffc933", detail: "#2fa39a" } },
+  room: { id: "outreach", label: "Outreach Bureau", origin: [-13, -8.5], size: [10, 7.5] },
   stations: [
     { id: "desk", label: "Research desk", at: [2, 2] },
     { id: "writing", label: "Writing table", at: [5.5, 2] },
@@ -75,19 +85,19 @@ async function syncDrafts(): Promise<{ checked: number; sent: number; missing: n
 function startBrief(briefs: BriefInput[]) {
   const batchId = briefs.length > 1 ? randomUUID() : null;
   return briefs.map((b) => {
-    const run = createRun({ agentId: "myna", kind: "outreach", title: `Outreach: ${b.company}`, input: b, batchId });
+    const run = createRun({ agentId: "balthazar", kind: "outreach", title: `Outreach: ${b.company}`, input: b, batchId });
     enqueue(run, outreachRun);
     return run;
   });
 }
 
-const myna: AgentModule = {
+const balthazar: AgentModule = {
   manifest,
 
   init() {
     migrate();
     ensureProfileFiles();
-    setConcurrency("myna", loadProfile().concurrency);
+    setConcurrency("balthazar", loadProfile().concurrency);
     // Keep the ledger honest about drafts sent from Gmail directly.
     setInterval(() => syncDrafts().catch(() => {}), 10 * 60_000).unref();
   },
@@ -97,12 +107,12 @@ const myna: AgentModule = {
     const playbook = readPlaybook();
     const resume = resumeInfo();
     const claude = await probeClaude();
-    const study = kvGet<{ at: string; emails: number } | null>("myna.study", null);
+    const study = kvGet<{ at: string; emails: number } | null>("balthazar.study", null);
     return [
       { id: "claude", label: "Claude CLI signed in", ok: claude.ok, hint: claude.ok ? claude.version : "Install Claude Code and run `claude` once to sign in." },
       { id: "gmail", label: "Gmail connected", ok: g.connected, hint: g.connected ? g.email ?? undefined : "Connect Gmail in Settings." },
-      { id: "playbook", label: "Playbook written", ok: !!playbook.trim() && !playbookIsExample(playbook), hint: "data/agents/myna/playbook.md" },
-      { id: "resume", label: "Resume on file", ok: resume.exists, hint: resume.exists ? loadProfile().resume.attachAs : "Put your resume at data/agents/myna/resume.pdf" },
+      { id: "playbook", label: "Playbook written", ok: !!playbook.trim() && !playbookIsExample(playbook), hint: "data/agents/balthazar/playbook.md" },
+      { id: "resume", label: "Resume on file", ok: resume.exists, hint: resume.exists ? loadProfile().resume.attachAs : "Put your resume at data/agents/balthazar/resume.pdf" },
       { id: "study", label: "Studied your sent mail", ok: !!study, hint: study ? `${study.emails} emails` : "Run Study once Gmail is connected." },
     ];
   },
@@ -135,10 +145,10 @@ const myna: AgentModule = {
           rules: profile.rules,
           signature: profile.signature,
         },
-        study: kvGet("myna.study", null),
+        study: kvGet("balthazar.study", null),
         styleGuide: readStyleGuide(),
-        stats: myna.stats(),
-        readiness: await myna.readiness(),
+        stats: balthazar.stats(),
+        readiness: await balthazar.readiness(),
         categories: CATEGORY_LABEL,
       });
     });
@@ -167,13 +177,13 @@ const myna: AgentModule = {
 
     r.post("/runs/:id/retry", (req, res) => {
       const prev = getRun(req.params.id);
-      if (!prev || prev.agentId !== "myna" || prev.kind !== "outreach") return res.status(404).json({ error: "Run not found" });
+      if (!prev || prev.agentId !== "balthazar" || prev.kind !== "outreach") return res.status(404).json({ error: "Run not found" });
       const input = { ...(prev.input as BriefInput), force: !!req.body?.force || (prev.input as BriefInput).force };
       res.json({ runs: startBrief([input]) });
     });
 
     r.post("/study", (_req, res) => {
-      const run = createRun({ agentId: "myna", kind: "study", title: "Study: your sent outreach", input: { at: nowIso() } });
+      const run = createRun({ agentId: "balthazar", kind: "study", title: "Study: your sent outreach", input: { at: nowIso() } });
       enqueue(run, studyRun);
       res.json({ run });
     });
@@ -238,7 +248,7 @@ const myna: AgentModule = {
     });
 
     r.delete("/ledger/:id", (req, res) => {
-      db.prepare("DELETE FROM myna_companies WHERE id = ?").run(req.params.id);
+      db.prepare("DELETE FROM outreach_companies WHERE id = ?").run(req.params.id);
       res.json({ ok: true });
     });
 
@@ -258,4 +268,4 @@ const myna: AgentModule = {
   },
 };
 
-export default myna;
+export default balthazar;

@@ -3,29 +3,29 @@ import { db, parseJson } from "../../core/db.js";
 import { nowIso } from "../../core/time.js";
 
 /**
- * Myna's ledger: every company she has seen (from your sent mail or her own runs),
- * every draft she has written, and the sent-mail corpus she learned from.
+ * Balthazar's ledger: every company Balthazar has seen (from your sent mail or past runs),
+ * every draft written, and the sent-mail corpus Balthazar learned from.
  * Lives in data/cabinet.db, never in git.
  */
 
 export function migrate() {
   db.exec(`
-  CREATE TABLE IF NOT EXISTS myna_companies (
+  CREATE TABLE IF NOT EXISTS outreach_companies (
     id               TEXT PRIMARY KEY,
     name             TEXT NOT NULL,
     domain           TEXT,
     website          TEXT,
     category         TEXT,
     status           TEXT NOT NULL,      -- researched | drafted | emailed | replied | on_hold | rejected | interview
-    source           TEXT NOT NULL,      -- study | myna | manual
+    source           TEXT NOT NULL,      -- study | agent | manual
     first_contact_at TEXT,
     last_activity_at TEXT NOT NULL,
     last_run_id      TEXT,
     notes            TEXT
   );
-  CREATE UNIQUE INDEX IF NOT EXISTS myna_companies_domain ON myna_companies(domain) WHERE domain IS NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS outreach_companies_domain ON outreach_companies(domain) WHERE domain IS NOT NULL;
 
-  CREATE TABLE IF NOT EXISTS myna_drafts (
+  CREATE TABLE IF NOT EXISTS outreach_drafts (
     id               TEXT PRIMARY KEY,
     run_id           TEXT NOT NULL,
     company_id       TEXT,
@@ -46,7 +46,7 @@ export function migrate() {
     sent_at          TEXT
   );
 
-  CREATE TABLE IF NOT EXISTS myna_sent (
+  CREATE TABLE IF NOT EXISTS outreach_sent (
     id               TEXT PRIMARY KEY,   -- gmail message id
     thread_id        TEXT,
     date             TEXT NOT NULL,
@@ -131,17 +131,17 @@ const toCompany = (r: CompanyRow): Company => ({
 });
 
 export function listCompanies(): Company[] {
-  return (db.prepare("SELECT * FROM myna_companies ORDER BY last_activity_at DESC").all() as CompanyRow[]).map(toCompany);
+  return (db.prepare("SELECT * FROM outreach_companies ORDER BY last_activity_at DESC").all() as CompanyRow[]).map(toCompany);
 }
 
 export function findCompany(name: string, domain: string | null): Company | null {
   if (domain) {
-    const r = db.prepare("SELECT * FROM myna_companies WHERE domain = ?").get(domain) as CompanyRow | undefined;
+    const r = db.prepare("SELECT * FROM outreach_companies WHERE domain = ?").get(domain) as CompanyRow | undefined;
     if (r) return toCompany(r);
   }
   const norm = name.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!norm) return null;
-  const all = db.prepare("SELECT * FROM myna_companies").all() as CompanyRow[];
+  const all = db.prepare("SELECT * FROM outreach_companies").all() as CompanyRow[];
   const hit = all.find((c) => c.name.toLowerCase().replace(/[^a-z0-9]/g, "") === norm);
   return hit ? toCompany(hit) : null;
 }
@@ -166,21 +166,21 @@ export function upsertCompany(c: {
     const status = (RANK[c.status] ?? 0) >= (RANK[existing.status] ?? 0) ? c.status : existing.status;
     const first = existing.firstContactAt ?? (c.status === "emailed" ? at : null);
     db.prepare(
-      `UPDATE myna_companies SET name = ?, domain = COALESCE(domain, ?), website = COALESCE(?, website), category = COALESCE(?, category),
+      `UPDATE outreach_companies SET name = ?, domain = COALESCE(domain, ?), website = COALESCE(?, website), category = COALESCE(?, category),
        status = ?, first_contact_at = ?, last_activity_at = MAX(last_activity_at, ?), last_run_id = COALESCE(?, last_run_id), notes = COALESCE(?, notes) WHERE id = ?`,
     ).run(existing.name.length >= c.name.length ? existing.name : c.name, c.domain, c.website ?? null, c.category ?? null, status, first, at, c.runId ?? null, c.notes ?? null, existing.id);
     return findCompany(c.name, c.domain)!;
   }
   const id = randomUUID();
   db.prepare(
-    `INSERT INTO myna_companies(id, name, domain, website, category, status, source, first_contact_at, last_activity_at, last_run_id, notes)
+    `INSERT INTO outreach_companies(id, name, domain, website, category, status, source, first_contact_at, last_activity_at, last_run_id, notes)
      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(id, c.name, c.domain, c.website ?? null, c.category ?? null, c.status, c.source, c.status === "emailed" ? at : null, at, c.runId ?? null, c.notes ?? null);
   return findCompany(c.name, c.domain)!;
 }
 
 export function setCompanyStatus(id: string, status: string, notes?: string) {
-  db.prepare("UPDATE myna_companies SET status = ?, notes = COALESCE(?, notes), last_activity_at = ? WHERE id = ?").run(status, notes ?? null, nowIso(), id);
+  db.prepare("UPDATE outreach_companies SET status = ?, notes = COALESCE(?, notes), last_activity_at = ? WHERE id = ?").run(status, notes ?? null, nowIso(), id);
 }
 
 // ------------------------------------------------------------ drafts
@@ -251,7 +251,7 @@ const toDraft = (r: DraftRow): Draft => ({
 export function insertDraft(d: Omit<Draft, "id" | "createdAt" | "sentAt">): Draft {
   const id = randomUUID();
   db.prepare(
-    `INSERT INTO myna_drafts(id, run_id, company_id, company_name, gmail_draft_id, gmail_message_id, thread_id, subject, to_json, cc_json, greeting, body_text, body_html, template, meta_json, status, created_at)
+    `INSERT INTO outreach_drafts(id, run_id, company_id, company_name, gmail_draft_id, gmail_message_id, thread_id, subject, to_json, cc_json, greeting, body_text, body_html, template, meta_json, status, created_at)
      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     id,
@@ -276,16 +276,16 @@ export function insertDraft(d: Omit<Draft, "id" | "createdAt" | "sentAt">): Draf
 }
 
 export function getDraft(id: string): Draft | null {
-  const r = db.prepare("SELECT * FROM myna_drafts WHERE id = ?").get(id) as DraftRow | undefined;
+  const r = db.prepare("SELECT * FROM outreach_drafts WHERE id = ?").get(id) as DraftRow | undefined;
   return r ? toDraft(r) : null;
 }
 
 export function listDrafts(): Draft[] {
-  return (db.prepare("SELECT * FROM myna_drafts ORDER BY created_at DESC").all() as DraftRow[]).map(toDraft);
+  return (db.prepare("SELECT * FROM outreach_drafts ORDER BY created_at DESC").all() as DraftRow[]).map(toDraft);
 }
 
 export function setDraftStatus(id: string, status: string, sentAt?: string) {
-  db.prepare("UPDATE myna_drafts SET status = ?, sent_at = COALESCE(?, sent_at) WHERE id = ?").run(status, sentAt ?? null, id);
+  db.prepare("UPDATE outreach_drafts SET status = ?, sent_at = COALESCE(?, sent_at) WHERE id = ?").run(status, sentAt ?? null, id);
 }
 
 // ------------------------------------------------------------ sent-mail corpus
@@ -337,20 +337,20 @@ const toSent = (r: SentRow): SentMail => ({
 
 export function upsertSent(m: SentMail) {
   db.prepare(
-    `INSERT INTO myna_sent(id, thread_id, date, to_json, cc_json, subject, body, attachments_json, company, domain, category, template_family)
+    `INSERT INTO outreach_sent(id, thread_id, date, to_json, cc_json, subject, body, attachments_json, company, domain, category, template_family)
      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET body = excluded.body, subject = excluded.subject`,
   ).run(m.id, m.threadId, m.date, JSON.stringify(m.to), JSON.stringify(m.cc), m.subject, m.body, JSON.stringify(m.attachments), m.company, m.domain, m.category, m.templateFamily);
 }
 
 export function classifySent(id: string, c: { company: string | null; category: string | null; templateFamily: string | null }) {
-  db.prepare("UPDATE myna_sent SET company = ?, category = ?, template_family = ? WHERE id = ?").run(c.company, c.category, c.templateFamily, id);
+  db.prepare("UPDATE outreach_sent SET company = ?, category = ?, template_family = ? WHERE id = ?").run(c.company, c.category, c.templateFamily, id);
 }
 
 export function listSent(): SentMail[] {
-  return (db.prepare("SELECT * FROM myna_sent ORDER BY date DESC").all() as SentRow[]).map(toSent);
+  return (db.prepare("SELECT * FROM outreach_sent ORDER BY date DESC").all() as SentRow[]).map(toSent);
 }
 
 export function countSent(): number {
-  return (db.prepare("SELECT COUNT(*) AS n FROM myna_sent").get() as { n: number }).n;
+  return (db.prepare("SELECT COUNT(*) AS n FROM outreach_sent").get() as { n: number }).n;
 }

@@ -1,5 +1,5 @@
 import type { ComposedEmail } from "./schemas.js";
-import type { MynaProfile } from "./profile.js";
+import type { OutreachProfile } from "./profile.js";
 import { bareEmail, domainOf } from "./store.js";
 
 /**
@@ -20,7 +20,7 @@ export function countWords(s: string) {
   return (s.match(/[A-Za-z0-9\u00C0-\u024F'’.%+-]+/g) ?? []).length;
 }
 
-export function checkEmail(email: ComposedEmail, ctx: { allowed: string[]; companyDomain: string | null; profile: MynaProfile; ownerName: string }): QcResult {
+export function checkEmail(email: ComposedEmail, ctx: { allowed: string[]; companyDomain: string | null; profile: OutreachProfile; ownerName: string }): QcResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const { profile } = ctx;

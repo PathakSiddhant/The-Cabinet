@@ -4,20 +4,20 @@ import { fileURLToPath } from "node:url";
 import { agentDataDir, readJson } from "../../config.js";
 
 /**
- * Myna's private material. All of it lives in data/agents/myna/ (git-ignored):
+ * Balthazar's private material. All of it lives in data/agents/balthazar/ (git-ignored):
  *
  *   profile.json     who you are, signature, resume file, Gmail label, rules
  *   playbook.md      your outreach playbook: experience bank, templates, routing rules
  *   resume.pdf       the resume attached to every draft
- *   style-guide.md   written by Myna after studying your sent mail
+ *   style-guide.md   written by Balthazar after studying your sent mail
  *
  * The repo ships only blank examples (./examples) that setup copies in on first run.
  */
 
-export const MYNA_DIR = agentDataDir("myna");
+export const AGENT_DIR = agentDataDir("balthazar");
 const EXAMPLES = path.join(path.dirname(fileURLToPath(import.meta.url)), "examples");
 
-export interface MynaProfile {
+export interface OutreachProfile {
   owner: string;
   signature: { signoff: string; lines: string[]; links: { label: string; url: string }[] };
   resume: { file: string; attachAs: string };
@@ -27,7 +27,7 @@ export interface MynaProfile {
   concurrency: number;
 }
 
-const DEFAULTS: MynaProfile = {
+const DEFAULTS: OutreachProfile = {
   owner: "",
   signature: { signoff: "Best,", lines: [], links: [] },
   resume: { file: "resume.pdf", attachAs: "Resume.pdf" },
@@ -38,10 +38,10 @@ const DEFAULTS: MynaProfile = {
 };
 
 export const paths = {
-  profile: path.join(MYNA_DIR, "profile.json"),
-  playbook: path.join(MYNA_DIR, "playbook.md"),
-  styleGuide: path.join(MYNA_DIR, "style-guide.md"),
-  resume: () => path.join(MYNA_DIR, loadProfile().resume.file),
+  profile: path.join(AGENT_DIR, "profile.json"),
+  playbook: path.join(AGENT_DIR, "playbook.md"),
+  styleGuide: path.join(AGENT_DIR, "style-guide.md"),
+  resume: () => path.join(AGENT_DIR, loadProfile().resume.file),
 };
 
 /** First run: copy the blank examples into data/ so the owner has something to fill in. */
@@ -50,8 +50,8 @@ export function ensureProfileFiles() {
   if (!existsSync(paths.playbook)) copyFileSync(path.join(EXAMPLES, "playbook.example.md"), paths.playbook);
 }
 
-export function loadProfile(): MynaProfile {
-  const p = readJson<Partial<MynaProfile>>(paths.profile, {});
+export function loadProfile(): OutreachProfile {
+  const p = readJson<Partial<OutreachProfile>>(paths.profile, {});
   return {
     ...DEFAULTS,
     ...p,

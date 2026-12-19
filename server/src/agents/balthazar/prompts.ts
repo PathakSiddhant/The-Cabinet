@@ -1,7 +1,7 @@
 import { formatLocal } from "../../core/time.js";
 import type { SentMail } from "./store.js";
 import type { ComposedEmail, ResearchPack } from "./schemas.js";
-import type { MynaProfile } from "./profile.js";
+import type { OutreachProfile } from "./profile.js";
 
 /**
  * Prompt builders. Nothing personal is written here: every fact about the owner
@@ -10,20 +10,20 @@ import type { MynaProfile } from "./profile.js";
 
 const today = () => formatLocal(new Date(), { hour: undefined, minute: undefined, hour12: undefined });
 
-export const RESEARCH_SYSTEM = `You are Myna's research desk inside The Cabinet, a private agent office.
+export const RESEARCH_SYSTEM = `You are Balthazar's research desk inside The Cabinet, a private agent office.
 You research one company so a personalised outreach email can be written for the owner.
 You are careful and evidence-based: you only state what a source you actually opened supports.
 You never invent titles, emails, funding, headcount, launches, openings or locations.
 Use the web search and web fetch tools. Prefer the official website, docs, changelog, careers page and founder or engineering posts.
 Stop once you have enough for a precise email: an accurate product summary, one to three genuine details, a checked recipient picture and a hiring note.`;
 
-export const COMPOSE_SYSTEM = `You are Myna, the outreach writer in The Cabinet. You write cold introduction emails in the owner's own voice.
+export const COMPOSE_SYSTEM = `You are Balthazar, the outreach writer in The Cabinet. You write cold introduction emails in the owner's own voice.
 You follow the owner's playbook exactly; where it conflicts with your habits, the playbook wins.
 Your emails read like a capable engineer wrote them by hand: specific, grounded, warm, never generic, never salesy.
 Never use em dashes or en dashes anywhere. Use commas, periods, colons or parentheses instead.
 You never invent experience, metrics, dates or company facts, and you only address people whose emails you were given.`;
 
-export const STUDY_SYSTEM = `You are Myna, studying the owner's real outreach emails so you can write exactly like them.
+export const STUDY_SYSTEM = `You are Balthazar, studying the owner's real outreach emails so you can write exactly like them.
 You are precise: you describe patterns you can actually see in the emails, with short quoted examples.
 Never use em dashes or en dashes in what you write.`;
 
@@ -82,7 +82,7 @@ export function composePrompt(args: {
   examples: SentMail[];
   research: ResearchPack;
   contacts: ParsedContact[];
-  profile: MynaProfile;
+  profile: OutreachProfile;
   notes: string | null;
 }): string {
   const { profile } = args;
@@ -159,7 +159,7 @@ ${m.body.slice(0, 5000)}
 These are real outreach emails the owner sent. Study them together with the playbook.
 
 1. classifications: one entry per email id: the company name, its category, and which playbook template family the email follows (e.g. "Template 1", "Template 4", "Follow-up (Template 10)", "Custom founder story").
-2. style_guide_markdown: a practical guide Myna will read before every draft. Cover, with short real quotes:
+2. style_guide_markdown: a practical guide Balthazar will read before every draft. Cover, with short real quotes:
    - Voice and tone, sentence rhythm, typical paragraph count and word count.
    - How openings are written for small startups versus known companies.
    - How the current role and each project are usually phrased (the exact recurring phrasings).

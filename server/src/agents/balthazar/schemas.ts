@@ -1,4 +1,4 @@
-/** JSON Schemas for Myna's structured outputs (passed to the CLI's --json-schema). */
+/** JSON Schemas for Balthazar's structured outputs (passed to the CLI's --json-schema). */
 
 export const CATEGORIES = [
   "voice_ai",
