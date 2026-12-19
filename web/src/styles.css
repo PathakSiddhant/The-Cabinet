@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/*
+ * The Cabinet. The interface follows the real sky: a light day theme and a
+ * dark night theme, swapped at blue hour by the sky engine (data-theme on <html>).
+ * Tokens below are the DAY values; [data-theme="dark"] overrides them.
+ */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+
+  --color-bg: oklch(0.985 0.004 240);
+  --color-s1: oklch(0.995 0.002 240);
+  --color-s2: oklch(0.965 0.006 240);
+  --color-s3: oklch(0.93 0.008 240);
+  --color-line: oklch(0.88 0.01 240);
+  --color-line-soft: oklch(0.93 0.008 240);
+
+  --color-ink: oklch(0.25 0.025 250);
+  --color-ink-2: oklch(0.4 0.022 250);
+  --color-ink-3: oklch(0.52 0.02 250);
+
+  --color-myna: oklch(0.85 0.165 88);
+  --color-myna-strong: oklch(0.72 0.16 75);
+  --color-myna-ink: oklch(0.3 0.07 75);
+  --color-teal: oklch(0.62 0.1 185);
+  --color-coral: oklch(0.7 0.15 38);
+
+  --color-ok: oklch(0.6 0.13 158);
+  --color-warn: oklch(0.68 0.15 62);
+  --color-err: oklch(0.58 0.19 27);
+
+  --color-paper: oklch(1 0 0);
+  --color-paper-2: oklch(0.965 0.004 240);
+  --color-paper-ink: oklch(0.24 0.02 250);
+  --color-paper-ink-2: oklch(0.46 0.018 250);
+
+  --radius-ctl: 8px;
+  --radius-panel: 14px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+[data-theme="dark"] {
+  --color-bg: oklch(0.2 0.025 265);
+  --color-s1: oklch(0.235 0.028 265);
+  --color-s2: oklch(0.27 0.03 265);
+  --color-s3: oklch(0.32 0.03 265);
+  --color-line: oklch(0.36 0.03 265);
+  --color-line-soft: oklch(0.3 0.028 265);
+
+  --color-ink: oklch(0.96 0.008 250);
+  --color-ink-2: oklch(0.84 0.014 250);
+  --color-ink-3: oklch(0.72 0.018 250);
+
+  --color-myna-strong: oklch(0.85 0.165 88);
+  --color-myna-ink: oklch(0.88 0.12 88);
+
+  --color-ok: oklch(0.78 0.13 158);
+  --color-warn: oklch(0.8 0.14 70);
+  --color-err: oklch(0.72 0.17 27);
+}
+
+/* Semantic z-index scale */
+:root {
+  --z-floor: 0;
+  --z-chrome: 10;
+  --z-drawer: 20;
+  --z-popover: 40;
+  --z-modal-backdrop: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: color 1.2s linear;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: oklch(0.85 0.165 88 / 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-myna-strong);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating chrome panels: solid, softly lifted. Theme colours glide when the sky flips. */
+.panel {
+  background: var(--color-s1);
+  border: 1px solid var(--color-line-soft);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.04) inset,
+    0 12px 32px -12px oklch(0.2 0.03 250 / 0.28),
+    0 2px 6px -2px oklch(0.2 0.03 250 / 0.12);
+  transition:
+    background-color 1.2s linear,
+    border-color 1.2s linear;
+}
+
+/* Labels sitting on the 3D floor */
+.room-label {
+  background: oklch(1 0 0 / 0.86);
+  color: oklch(0.28 0.025 250);
+  box-shadow: 0 2px 8px -2px oklch(0.2 0.03 250 / 0.35);
+}
+[data-theme="dark"] .room-label {
+  background: oklch(0.22 0.03 265 / 0.86);
+  color: oklch(0.95 0.01 250);
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 oklch(0.85 0.165 88 / 0.6); }
+  100% { box-shadow: 0 0 0 7px oklch(0.85 0.165 88 / 0); }
+}
+.live-dot {
+  animation: pulse-ring 1.6s var(--ease-out-quart) infinite;
+}
+
+@keyframes feed {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.feed-in {
+  animation: feed 360ms var(--ease-out-expo) both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6) translateY(6px); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.bubble-pop {
+  animation: pop 420ms var(--ease-out-expo) both;
+  transform-origin: bottom left;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.35; }
+}
+.twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.sweep {
+  position: relative;
+  overflow: hidden;
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.65), transparent);
+  animation: sweep 1.4s var(--ease-out-quart) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .sweep::after,
+  .feed-in,
+  .bubble-pop,
+  .twinkle {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
