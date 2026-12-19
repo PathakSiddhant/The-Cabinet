@@ -1,0 +1,30 @@
+{
+  "owner": "Your Name",
+  "signature": {
+    "signoff": "Best,",
+    "lines": ["Your Name", "+00 00000 00000", "you@example.com"],
+    "links": [
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/your-handle" },
+      { "label": "GitHub", "url": "https://github.com/your-handle" }
+    ]
+  },
+  "resume": {
+    "file": "resume.pdf",
+    "attachAs": "Your_Name_Resume.pdf"
+  },
+  "gmail": {
+    "draftLabel": "Applied",
+    "studyLabel": "Applied"
+  },
+  "rules": {
+    "bannedPhrases": ["applying for", "I recently discovered", "I came across", "revolutionize", "passionate about"],
+    "minWords": 170,
+    "maxWords": 440,
+    "maxCc": 2
+  },
+  "models": {
+    "research": "sonnet",
+    "compose": "opus"
+  },
+  "concurrency": 2
+}
