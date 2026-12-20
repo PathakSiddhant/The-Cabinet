@@ -44,11 +44,16 @@ export interface AgentManifest {
   portfolio: string;
   brief: string;
   persona?: {
+    seat: number;
+    species: string;
+    latin?: string;
     tagline: string;
     bio: string;
-    traits: string[];
+    superpowers: { icon: string; text: string }[];
+    loves: string[];
+    hates: string[];
     quirks: string[];
-    tools: string[];
+    tools: { icon: string; text: string }[];
     boundaries: string[];
     characterSource: string;
     joined: string;

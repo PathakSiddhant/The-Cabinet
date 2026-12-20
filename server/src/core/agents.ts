@@ -20,15 +20,28 @@ export interface Station {
   at: [number, number];
 }
 
+/** A line with an icon. Icon keys come from the web app's icon registry (web/src/components/icons.tsx). */
+export interface PersonaItem {
+  icon: string;
+  text: string;
+}
+
 export interface Persona {
+  /** Cabinet seat number, in the order ministers joined. */
+  seat: number;
+  /** What the character is, in plain words, and its Latin name if it has one. */
+  species: string;
+  latin?: string;
   /** Short line under the name on the profile card. */
   tagline: string;
-  /** A paragraph in the minister's own voice. */
+  /** A paragraph in the minister's own voice, shown as a speech bubble. */
   bio: string;
-  traits: string[];
+  superpowers: PersonaItem[];
+  loves: string[];
+  hates: string[];
   quirks: string[];
   /** The tools and systems this minister works with. */
-  tools: string[];
+  tools: PersonaItem[];
   /** What they will never do, stated plainly. */
   boundaries: string[];
   /** Where the 3D character comes from. Every minister uses a different source. */
