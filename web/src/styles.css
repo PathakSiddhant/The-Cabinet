@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/bricolage-grotesque";
 
 /*
  * The Cabinet. The interface follows the real sky: a light day theme and a
@@ -9,6 +10,7 @@
  */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
 
   --color-bg: oklch(0.985 0.004 240);
@@ -140,15 +142,38 @@ p {
     border-color 1.2s linear;
 }
 
-/* Labels sitting on the 3D floor */
-.room-label {
-  background: oklch(1 0 0 / 0.86);
-  color: oklch(0.28 0.025 250);
-  box-shadow: 0 2px 8px -2px oklch(0.2 0.03 250 / 0.35);
+/* Minister card: slow sunburst behind the portrait, a fine dot grain and a foil sheen */
+@keyframes spin-slow {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-[data-theme="dark"] .room-label {
-  background: oklch(0.22 0.03 265 / 0.86);
-  color: oklch(0.95 0.01 250);
+.card-rays {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 760px;
+  height: 760px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, oklch(1 0 0 / 0.16) 0deg 7deg, transparent 7deg 18deg);
+  mask-image: radial-gradient(circle, black 18%, transparent 62%);
+  animation: spin-slow 90s linear infinite;
+}
+.card-grain {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(oklch(1 0 0 / 0.28) 1px, transparent 1.3px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 30%), oklch(1 0 0 / 0.75), transparent 55%);
+}
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
 }
 
 @keyframes pulse-ring {
@@ -207,7 +232,8 @@ p {
   .sweep::after,
   .feed-in,
   .bubble-pop,
-  .twinkle {
+  .twinkle,
+  .card-rays {
     animation: none;
   }
   *,
