@@ -205,5 +205,7 @@ export const api = {
     setStatus: (id: string, status: string) => request<{ ok: boolean }>(`/api/agents/balthazar/ledger/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
     addCompany: (c: { name: string; domain?: string; status?: string }) => post<{ company: Company }>("/api/agents/balthazar/ledger", c),
     corpus: () => request<{ emails: CorpusItem[] }>("/api/agents/balthazar/corpus"),
+    parseContacts: (raw: string) => post<{ contacts: { email: string; context: string }[] }>("/api/agents/balthazar/parse-contacts", { raw }),
+    removeCompany: (id: string) => request<{ ok: boolean }>(`/api/agents/balthazar/ledger/${id}`, { method: "DELETE" }),
   },
 };
