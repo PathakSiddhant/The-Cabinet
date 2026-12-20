@@ -44,7 +44,7 @@ git clone https://github.com/PathakSiddhant/The-Cabinet.git
 cd The-Cabinet
 npm install
 npm run setup     # creates data/ and tells you what is missing
-npm run dev       # API on :4747, office on http://localhost:4748
+npm run dev       # the office with hot reload on http://localhost:4748
 ```
 
 The first start copies blank templates into `data/agents/balthazar/`. Make them yours:
@@ -54,6 +54,14 @@ The first start copies blank templates into `data/agents/balthazar/`. Make them 
 | `profile.json` | Your name, signature, the Gmail label to use, banned phrases, word limits |
 | `playbook.md` | Your outreach templates and when to use each one. The example explains the format |
 | `resume.pdf` | The resume to attach to every draft |
+
+### Keeping it running
+
+`npm run serve` runs the Cabinet on **http://localhost:4747** under a small supervisor: it builds the office if needed, restarts the server if it ever stops, and logs to `data/runtime/cabinet.log`.
+
+On Windows, `npm run autostart:install` adds a "The Cabinet" shortcut to your Startup folder so it starts with Windows, hidden, and starts it right away. `npm run stop` stops it; `npm run autostart:remove` stops it and removes the shortcut.
+
+`npm run dev` can run at the same time: its API uses port 4749 and leaves the housekeeping (recovering interrupted runs, syncing drafts with Gmail) to the always-on Cabinet.
 
 ### Connecting Gmail
 
@@ -131,10 +139,13 @@ A minister is a server module plus a character.
 
 | Command | Does |
 | --- | --- |
-| `npm run dev` | API and office with hot reload |
+| `npm run dev` | Office with hot reload on 4748 (API on 4749) |
 | `npm run setup` | First-run check |
+| `npm run serve` | Keep the Cabinet running on 4747, restarting it if it stops |
+| `npm run autostart:install` | Windows: start with Windows (and now) |
+| `npm run stop` / `autostart:remove` | Windows: stop it / stop and remove autostart |
 | `npm run build` | Build the office for production |
-| `npm start` | Serve everything from one port (4747) |
+| `npm start` | Serve everything from one port (4747), no supervisor |
 | `npm run typecheck` | Type-check server and web |
 
 ## License
