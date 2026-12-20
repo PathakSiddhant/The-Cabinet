@@ -18,7 +18,13 @@ export const RUNTIME_DIR = path.join(DATA_DIR, "runtime");
 export const AGENTS_DATA_DIR = path.join(DATA_DIR, "agents");
 export const WEB_DIST = path.join(ROOT, "web", "dist");
 
-export const PORT = Number(process.env.CABINET_PORT ?? 4747);
+/**
+ * "main" is the always-on Cabinet (npm start / npm run serve) on 4747. "dev" is a development
+ * server (npm run dev) on 4749: it can run next to the main one on the same data, and leaves
+ * the housekeeping (recovering interrupted runs, syncing drafts with Gmail) to the main one.
+ */
+export const ROLE: "main" | "dev" = (process.env.CABINET_ROLE ?? (process.env.npm_lifecycle_event === "dev" ? "dev" : "main")) === "dev" ? "dev" : "main";
+export const PORT = Number(process.env.CABINET_PORT ?? (ROLE === "dev" ? 4749 : 4747));
 export const HOST = process.env.CABINET_HOST ?? "127.0.0.1";
 
 /** The timezone every timestamp is shown in. Storage stays UTC (ISO strings). */

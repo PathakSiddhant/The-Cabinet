@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { HOST, PORT, WEB_DIST } from "./config.js";
+import { HOST, PORT, ROLE, WEB_DIST } from "./config.js";
 import { agentSummary, allAgents, getAgent, registerAgent } from "./core/agents.js";
 import { attachSse } from "./core/bus.js";
 import { probeClaude } from "./core/claude.js";
@@ -14,7 +14,8 @@ import balthazar from "./agents/balthazar/index.js";
 registerAgent(balthazar);
 
 for (const a of allAgents()) await a.init();
-recoverInterruptedRuns();
+// Only the main Cabinet cleans up after a restart; a dev server must not touch its runs.
+if (ROLE === "main") recoverInterruptedRuns();
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -115,7 +116,7 @@ if (existsSync(WEB_DIST)) {
 
 // Loopback only, on both IPv4 and IPv6, so http://localhost works on every OS and nothing is exposed to the network.
 app.listen(PORT, HOST, () => {
-  console.log(`The Cabinet is open at http://localhost:${PORT}  (ministers: ${allAgents().map((a) => a.manifest.name).join(", ")})`);
+  console.log(`The Cabinet${ROLE === "dev" ? " (dev API)" : ""} is open at http://localhost:${PORT}  (ministers: ${allAgents().map((a) => a.manifest.name).join(", ")})`);
 });
 if (HOST === "127.0.0.1") {
   app.listen(PORT, "::1").on("error", () => {

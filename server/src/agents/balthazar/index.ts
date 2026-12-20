@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Router } from "express";
+import { ROLE } from "../../config.js";
 import type { AgentModule } from "../../core/agents.js";
 import { probeClaude } from "../../core/claude.js";
 import { db, kvGet } from "../../core/db.js";
@@ -115,8 +116,8 @@ const balthazar: AgentModule = {
     migrate();
     ensureProfileFiles();
     setConcurrency("balthazar", loadProfile().concurrency);
-    // Keep the ledger honest about drafts sent from Gmail directly.
-    setInterval(() => syncDrafts().catch(() => {}), 10 * 60_000).unref();
+    // Keep the ledger honest about drafts sent from Gmail directly (the main Cabinet only).
+    if (ROLE === "main") setInterval(() => syncDrafts().catch(() => {}), 10 * 60_000).unref();
   },
 
   async readiness() {
