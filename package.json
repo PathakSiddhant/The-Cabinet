@@ -16,7 +16,11 @@
     "build": "npm run build -w web",
     "start": "npm run start -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "serve": "node scripts/serve.mjs",
+    "autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/install-autostart.ps1",
+    "autostart:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/uninstall-autostart.ps1",
+    "stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/stop-cabinet.ps1"
   },
   "engines": {
     "node": ">=22.13"
