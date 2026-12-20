@@ -103,7 +103,7 @@ function PostRoom({ flash }: { flash: number }) {
 
 const BOUNDS = 28;
 
-/** Canvas-style navigation extras: glide to a focus point, WASD and arrow keys, and stay within the plot. */
+/** Canvas-style navigation extras: glide to a focus point, arrow keys, and stay within the plot. */
 function CameraRig({ focus, controls }: { focus: { at: [number, number]; seq: number } | null; controls: React.RefObject<OrbitControlsImpl | null> }) {
   const { camera, size } = useThree();
   const flying = useRef<{ to: THREE.Vector3; zoom: number | null } | null>(null);
@@ -147,8 +147,9 @@ function CameraRig({ focus, controls }: { focus: { at: [number, number]; seq: nu
 
     // Keyboard panning, relative to where the camera is looking.
     const k = keys.current;
-    const fwd = (k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0);
-    const side = (k.has("d") || k.has("arrowright") ? 1 : 0) - (k.has("a") || k.has("arrowleft") ? 1 : 0);
+    // Arrow keys only: letters are shortcuts for the dock.
+    const fwd = (k.has("arrowup") ? 1 : 0) - (k.has("arrowdown") ? 1 : 0);
+    const side = (k.has("arrowright") ? 1 : 0) - (k.has("arrowleft") ? 1 : 0);
     if (fwd || side) {
       flying.current = null;
       const dir = new THREE.Vector3();
