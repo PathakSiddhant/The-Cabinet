@@ -199,6 +199,11 @@ export const outreachRun: RunHandler = async (ctx) => {
   // ---------------------------------------------------------------- 5. review
   ctx.stage("review", "Checking the draft against your rules", "inspection");
   s = t();
+  if (profile.rules.ccEveryone) {
+    // The owner wants every pasted contact on the email: To is the model's pick, everyone else goes in CC.
+    const to0 = email.to[0]?.toLowerCase();
+    email = { ...email, cc: contacts.map((c) => c.email).filter((a) => a.toLowerCase() !== to0) };
+  }
   const qcCtx = { allowed: contacts.map((c) => c.email), companyDomain, profile, ownerName: profile.owner };
   let qc = checkEmail(email, qcCtx);
   let rounds = 0;
@@ -223,6 +228,10 @@ export const outreachRun: RunHandler = async (ctx) => {
   if (qc.errors.some((e) => e.includes("dash"))) {
     email = { ...email, subject: scrubDashes(email.subject), greeting: scrubDashes(email.greeting), paragraphs: email.paragraphs.map(scrubDashes) };
     qc = checkEmail(email, qcCtx);
+  }
+  if (profile.rules.ccEveryone) {
+    const to0 = email.to[0]?.toLowerCase();
+    email = { ...email, cc: contacts.map((c) => c.email).filter((a) => a.toLowerCase() !== to0) };
   }
   timings.review = t() - s;
   out.email = email;

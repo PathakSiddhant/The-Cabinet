@@ -113,7 +113,7 @@ Write ONE ready-to-send email for ${args.research.company_name}.
 
 Hard requirements:
 - Pick the template and proof points from the playbook based on the research, not habit. Respect any template the playbook restricts or prohibits.
-- To: exactly one address from allowed_recipients, chosen by the playbook's routing rules. CC: zero to ${profile.rules.maxCc} addresses, only from allowed_recipients, only if the routing rules say so. Never invent or alter an address.
+- To: exactly one address from allowed_recipients, chosen by the playbook's routing rules. ${profile.rules.ccEveryone ? "CC: every other address in allowed_recipients, so everyone the owner pasted is on the email. Do not leave anyone out." : `CC: zero to ${profile.rules.maxCc} addresses, only from allowed_recipients, only if the routing rules say so.`} Never invent or alter an address.
 - Greeting: "Hi <first name>," using the To person's first name.
 - paragraphs: body only. Do NOT include a sign-off, your name, phone, email or links: the exact signature is appended by code.
 - Total length of greeting plus paragraphs: ${profile.rules.minWords} to ${profile.rules.maxWords} words.

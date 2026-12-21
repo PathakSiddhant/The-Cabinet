@@ -22,7 +22,7 @@ export interface OutreachProfile {
   signature: { signoff: string; lines: string[]; links: { label: string; url: string }[] };
   resume: { file: string; attachAs: string };
   gmail: { draftLabel: string; studyLabel: string };
-  rules: { bannedPhrases: string[]; minWords: number; maxWords: number; maxCc: number };
+  rules: { bannedPhrases: string[]; minWords: number; maxWords: number; maxCc: number; ccEveryone: boolean };
   models: { research: string; compose: string };
   concurrency: number;
 }
@@ -32,7 +32,7 @@ const DEFAULTS: OutreachProfile = {
   signature: { signoff: "Best,", lines: [], links: [] },
   resume: { file: "resume.pdf", attachAs: "Resume.pdf" },
   gmail: { draftLabel: "Applied", studyLabel: "Applied" },
-  rules: { bannedPhrases: [], minWords: 170, maxWords: 440, maxCc: 2 },
+  rules: { bannedPhrases: [], minWords: 170, maxWords: 440, maxCc: 2, ccEveryone: false },
   models: { research: "sonnet", compose: "opus" },
   concurrency: 2,
 };

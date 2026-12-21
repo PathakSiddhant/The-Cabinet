@@ -35,7 +35,7 @@ export function checkEmail(email: ComposedEmail, ctx: { allowed: string[]; compa
   for (const a of [...to, ...cc]) {
     if (!allowed.has(a)) errors.push(`Recipient ${a} was not in the contacts the owner pasted. Use only those addresses, exactly as given.`);
   }
-  if (cc.length > profile.rules.maxCc) errors.push(`Too many CCs (${cc.length}); the maximum is ${profile.rules.maxCc}.`);
+  if (!profile.rules.ccEveryone && cc.length > profile.rules.maxCc) errors.push(`Too many CCs (${cc.length}); the maximum is ${profile.rules.maxCc}.`);
   if (to[0] && cc.includes(to[0])) errors.push("The To address is also in CC.");
   if (new Set(cc).size !== cc.length) errors.push("CC has duplicate addresses.");
   if (ctx.companyDomain) {
